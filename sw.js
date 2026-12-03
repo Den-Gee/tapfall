@@ -1,5 +1,5 @@
 // Tapfall offline cache: app files are cached on install, fonts as they load.
-const CACHE = 'tapfall-v2';
+const CACHE = 'tapfall-v3';
 const APP = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

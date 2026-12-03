@@ -7,7 +7,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tapfall">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#1b26a8">
+<meta name="theme-color" content="#000000">
 <title>Tapfall Rhythm</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -15,12 +15,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: loud, playful arcade-cabinet confidence; short words, big buttons.
-   IDEA: a cobalt arcade cabinet with a lit four-lane highway; menus are cards bolted on top.
-   PICTURE: the live lane highway itself, with candy-coloured blocks falling even behind the menus.
-   COLOUR and TYPE: cobalt field, deep cobalt highway, lanes coral / butter / aqua / pink; Bungee marquee + Rubik.
+/* VOICE: loud arcade confidence; short words, big buttons.
+   IDEA: a neon sign in a dark arcade: glowing tubes on black glass.
+   PICTURE: the live lane highway, neon blocks falling even behind the menus.
+   COLOUR and TYPE: pure black, lanes magenta / yellow / green / cyan with real glow; Bungee marquee + Rubik.
    LAYOUT: full-screen canvas, HUD strip on top, cards centred, everything inside the iPhone safe areas. */
-:root{color-scheme:dark;--bg:#1b26a8;--deep:#0e1570;--deeper:#080d4f;--ink:#fff;--soft:#c3caff;--l0:#ff6b5b;--l1:#ffd23f;--l2:#3ee0c5;--l3:#ff8fd0}
+:root{color-scheme:dark;--bg:#000;--panel:rgba(7,7,12,.94);--deeper:#111119;--ink:#fff;--soft:#a9a9c8;--l0:#ff2bd6;--l1:#ffe600;--l2:#39ff14;--l3:#00e5ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 button,label{font:inherit;color:inherit;touch-action:manipulation}
@@ -34,55 +34,58 @@ button:focus-visible,label:focus-within{outline:3px solid #fff;outline-offset:3p
 #sa{position:fixed;left:0;bottom:0;width:1px;height:env(safe-area-inset-bottom);visibility:hidden;pointer-events:none}
 #hud{position:fixed;left:0;right:0;top:0;display:none;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;pointer-events:none;z-index:2}
 #hud.on{display:flex}
-.hs{font:20px/1 Bungee,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
-.hs small{display:block;font:500 12px/1.5 Rubik,sans-serif;color:var(--soft)}
-#prog{flex:1;height:8px;border-radius:8px;background:var(--deeper);overflow:hidden}
-#prog i{display:block;height:100%;width:0;background:var(--l1)}
-#pauseBtn{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:12px;border:0;background:var(--deeper);display:grid;place-items:center;cursor:pointer}
+.hs{font:20px/1 Bungee,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 0 10px rgba(0,229,255,.7)}
+.hs small{display:block;font:500 12px/1.5 Rubik,sans-serif;color:var(--soft);text-shadow:none}
+.mid{flex:1;display:flex;flex-direction:column;gap:8px;align-items:center}
+#prog{width:100%;height:6px;border-radius:6px;background:var(--deeper);overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--l3);box-shadow:0 0 10px var(--l3)}
+#lives{display:none;gap:8px}#lives.on{display:flex}
+#lives i{width:12px;height:12px;border-radius:50%;background:var(--l0);box-shadow:0 0 6px var(--l0),0 0 14px var(--l0)}
+#lives i.off{background:#2a2a36;box-shadow:none}
+#pauseBtn{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:12px;border:1.5px solid rgba(0,229,255,.6);background:#000;display:grid;place-items:center;cursor:pointer;box-shadow:0 0 10px rgba(0,229,255,.35)}
 </style>
 <canvas id="game"></canvas><div id="sa"></div>
 <div id="hud">
   <div class="hs"><small>Score</small><span id="hScore">0</span></div>
-  <div id="prog"><i></i></div>
+  <div class="mid"><div id="prog"><i></i></div><div id="lives" aria-label="Misses left"><i></i><i></i><i></i></div></div>
   <div class="hs" style="text-align:right"><small>Accuracy</small><span id="hAcc">100%</span></div>
-  <button id="pauseBtn" aria-label="Pause"><svg width="16" height="18" aria-hidden="true"><rect width="5" height="18" rx="1.5" fill="#fff"/><rect x="11" width="5" height="18" rx="1.5" fill="#fff"/></svg></button>
+  <button id="pauseBtn" aria-label="Pause"><svg width="16" height="18" aria-hidden="true"><rect width="5" height="18" rx="1.5" fill="#00e5ff"/><rect x="11" width="5" height="18" rx="1.5" fill="#00e5ff"/></svg></button>
 </div>
 
 <style>
-.screen{position:fixed;inset:0;z-index:3;display:none;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(rgba(14,21,112,.2),rgba(8,13,79,.82) 70%);overflow-y:auto;touch-action:pan-y}
+.screen{position:fixed;inset:0;z-index:3;display:none;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.85) 70%);overflow-y:auto;touch-action:pan-y}
 .screen.on{display:flex}
-.card{width:min(420px,100%);margin:auto;background:var(--deep);border-radius:24px;padding:22px 20px 24px;box-shadow:0 8px 0 var(--deeper),0 24px 60px rgba(0,0,0,.35)}
-h1{font:clamp(46px,14vw,66px)/1 Bungee,sans-serif;margin:0 0 4px;text-shadow:3px 3px 0 var(--l0),6px 6px 0 var(--l3)}
-h2{font:26px/1.1 Bungee,sans-serif;margin:0 0 6px;text-wrap:balance;overflow-wrap:anywhere}
+.card{width:min(420px,100%);margin:auto;background:var(--panel);border:1.5px solid rgba(0,229,255,.45);border-radius:24px;padding:22px 20px 24px;box-shadow:0 0 24px rgba(0,229,255,.18),inset 0 0 30px rgba(0,229,255,.05)}
+h1{font:clamp(46px,14vw,66px)/1 Bungee,sans-serif;margin:0 0 4px;color:#ffe9fb;text-shadow:0 0 6px var(--l0),0 0 18px var(--l0),0 0 40px var(--l0)}
+h2{font:26px/1.1 Bungee,sans-serif;margin:0 0 6px;text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 0 12px rgba(0,229,255,.7)}
 .sub{color:var(--soft);margin:10px 0 8px}
-.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--l1);color:#14196b;font:18px/1 Bungee,sans-serif;box-shadow:0 5px 0 #c49a12;cursor:pointer;margin-top:14px;transition:transform .08s,box-shadow .08s}
-.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c49a12}
-.btn.alt{background:#2a37c9;color:#fff;box-shadow:0 5px 0 var(--deeper)}
-.btn.alt:active{box-shadow:0 2px 0 var(--deeper)}
+.btn{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;border-radius:16px;background:var(--l3);color:#001318;font:18px/1 Bungee,sans-serif;box-shadow:0 0 10px var(--l3),0 0 28px rgba(0,229,255,.5);cursor:pointer;margin-top:14px;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn.alt{background:#000;color:var(--l0);border:2px solid var(--l0);box-shadow:0 0 10px rgba(255,43,214,.55),inset 0 0 12px rgba(255,43,214,.25);text-shadow:0 0 8px var(--l0)}
 .btn input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .row{display:flex;gap:10px}.row .btn{flex:1}
 .hint{font-size:13px;color:var(--soft);margin:14px 0 0}
 .hint b{color:#fff;font-weight:500}
-#msg{display:none;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#3a1240;color:#ffd0ca;font-size:14px}
-.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:18px}
-.keys span{height:10px;border-radius:5px}
+#msg{display:none;margin:14px 0 0;padding:10px 12px;border-radius:12px;background:#2a0622;border:1px solid var(--l0);color:#ffd0f4;font-size:14px}
+.keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px}
+.keys span{height:8px;border-radius:5px}
 </style>
 <section class="screen on" id="menu"><div class="card">
   <h1>Tapfall</h1>
   <p class="sub">Four lanes, your music. Blocks drop on the beat of the song; tap each one as it hits the line.</p>
-  <div class="keys" aria-hidden="true"><span style="background:var(--l0)"></span><span style="background:var(--l1)"></span><span style="background:var(--l2)"></span><span style="background:var(--l3)"></span></div>
+  <div class="keys" aria-hidden="true"><span style="background:var(--l0);box-shadow:0 0 10px var(--l0)"></span><span style="background:var(--l1);box-shadow:0 0 10px var(--l1)"></span><span style="background:var(--l2);box-shadow:0 0 10px var(--l2)"></span><span style="background:var(--l3);box-shadow:0 0 10px var(--l3)"></span></div>
   <label class="btn" id="pickBtn">Pick a song<input type="file" id="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.aif,.aiff,.flac"></label>
   <button class="btn alt" id="demoBtn">Play the demo track</button>
   <p id="msg" role="alert"></p>
   <p class="hint">Songs open from the <b>Files</b> app: MP3, M4A or WAV. Songs downloaded in Apple Music are copy-protected, so they won't show up.</p>
-  <p class="hint" id="installHint">To install it like an app: in Safari tap <b>Share</b>, then <b>Add to Home Screen</b>. It works offline after that.</p>
+  <p class="hint" id="installHint">To install it like an app: open this page in Safari or Chrome, tap <b>Share</b>, then <b>Add to Home Screen</b>. It works offline after that.</p>
   <p class="hint">On a keyboard, play with <b>D F J K</b>; Space pauses.</p>
 </div></section>
 
 <style>
-.bar{height:14px;border-radius:8px;background:var(--deeper);overflow:hidden;margin-top:16px}
-.bar i{display:block;height:100%;width:0;background:var(--l2);transition:width .15s}
-#lPct{font:22px Bungee,sans-serif;font-variant-numeric:tabular-nums;margin-top:10px}
+.bar{height:12px;border-radius:8px;background:var(--deeper);overflow:hidden;margin-top:16px}
+.bar i{display:block;height:100%;width:0;background:var(--l2);box-shadow:0 0 12px var(--l2);transition:width .15s}
+#lPct{font:22px Bungee,sans-serif;font-variant-numeric:tabular-nums;margin-top:10px;color:var(--l2);text-shadow:0 0 10px var(--l2)}
 </style>
 <section class="screen" id="loading"><div class="card">
   <h2>Listening…</h2>
@@ -98,8 +101,15 @@ h2{font:26px/1.1 Bungee,sans-serif;margin:0 0 6px;text-wrap:balance;overflow-wra
 .lab b{color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--deeper);border-radius:14px;padding:4px;gap:4px;margin-top:6px}
 .seg button{min-height:44px;border:0;border-radius:10px;background:transparent;font-weight:700;cursor:pointer;color:var(--soft)}
-.seg button[aria-pressed=true]{background:#fff;color:#14196b}
-input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--l1);touch-action:pan-x}
+.seg button[aria-pressed=true]{background:var(--l1);color:#141200;box-shadow:0 0 12px rgba(255,230,0,.6)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--l3);touch-action:pan-x}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;min-height:60px;margin-top:18px;padding:10px 14px;border-radius:14px;border:1.5px solid #2a2a3a;background:var(--deeper);text-align:start;cursor:pointer}
+.tog b{display:block;font-weight:700}.tog small{display:block;color:var(--soft);font-size:13px}
+.sw{flex:none;position:relative;width:52px;height:30px;border-radius:15px;background:#2a2a36;transition:background .15s,box-shadow .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#8a8aa0;transition:transform .15s,background .15s}
+.tog[aria-pressed=true]{border-color:var(--l0);box-shadow:0 0 14px rgba(255,43,214,.35)}
+.tog[aria-pressed=true] .sw{background:var(--l0);box-shadow:0 0 12px var(--l0)}
+.tog[aria-pressed=true] .sw::after{transform:translateX(22px);background:#fff}
 </style>
 <section class="screen" id="ready"><div class="card">
   <h2 id="rName">Song</h2>
@@ -107,6 +117,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--l1);touch-a
   <p class="meta" id="rBest"></p>
   <div class="grp"><div class="lab">Difficulty</div>
     <div class="seg" id="diffSeg"><button data-d="easy">Easy</button><button data-d="normal">Normal</button><button data-d="hard">Hard</button></div></div>
+  <button class="tog" id="chalBtn" aria-pressed="false"><span><b>Challenge mode</b><small>Miss 3 blocks and the song starts over</small></span><span class="sw" aria-hidden="true"></span></button>
   <div class="grp"><label class="lab" for="speed">Block speed <b id="speedV">5</b></label>
     <input type="range" id="speed" min="1" max="10" step="1"></div>
   <div class="grp"><label class="lab" for="offset">Audio delay <b id="offV">0 ms</b></label>
@@ -124,10 +135,11 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--l1);touch-a
 
 <style>
 .res{display:flex;align-items:center;gap:18px;margin-top:8px}
-#gGrade{font:88px/1 Bungee,sans-serif;text-shadow:4px 4px 0 var(--deeper)}
+#gGrade{font:88px/1 Bungee,sans-serif}
 #gScore{font:clamp(28px,9vw,38px)/1.1 Bungee,sans-serif;font-variant-numeric:tabular-nums}
 #gBest{color:var(--soft);font-size:14px}
-#gBest.new{color:var(--l1);font-weight:700}
+#gBest.new{color:var(--l1);font-weight:700;text-shadow:0 0 8px var(--l1)}
+#gAtt{display:none;margin:10px 0 0;color:var(--l0);font-weight:700;text-shadow:0 0 8px rgba(255,43,214,.7)}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:18px;text-align:center}
 .stats div{background:var(--deeper);border-radius:12px;padding:10px 4px}
 .stats b{display:block;font:20px Bungee,sans-serif;font-variant-numeric:tabular-nums}
@@ -138,11 +150,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--l1);touch-a
 <section class="screen" id="results"><div class="card">
   <h2 id="gName">Results</h2>
   <div class="res"><div id="gGrade">A</div><div><div id="gScore">0</div><div id="gBest"></div></div></div>
+  <p id="gAtt"></p>
   <div class="stats">
-    <div><b id="sP" style="color:var(--l2)">0</b><span>Perfect</span></div>
-    <div><b id="sG" style="color:var(--l1)">0</b><span>Great</span></div>
-    <div><b id="sO" style="color:var(--l3)">0</b><span>Good</span></div>
-    <div><b id="sM" style="color:var(--l0)">0</b><span>Miss</span></div>
+    <div><b id="sP" style="color:var(--l3);text-shadow:0 0 8px var(--l3)">0</b><span>Perfect</span></div>
+    <div><b id="sG" style="color:var(--l2);text-shadow:0 0 8px var(--l2)">0</b><span>Great</span></div>
+    <div><b id="sO" style="color:var(--l1);text-shadow:0 0 8px var(--l1)">0</b><span>Good</span></div>
+    <div><b id="sM" style="color:var(--l0);text-shadow:0 0 8px var(--l0)">0</b><span>Miss</span></div>
   </div>
   <div class="line2"><span>Accuracy <b id="gAcc">0%</b></span><span>Best combo <b id="gCombo">0</b></span></div>
   <button class="btn" id="againBtn">Play again</button>
@@ -153,13 +166,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--l1);touch-a
 {
 const $=s=>document.querySelector(s);
 const cv=$('#game'),g=cv.getContext('2d');
-const COL=['#ff6b5b','#ffd23f','#3ee0c5','#ff8fd0'],SHD=['#a83a35','#b8901a','#1f9483','#b0558c'];
-const RGB=[[255,107,91],[255,210,63],[62,224,197],[255,143,208]];
+const COL=['#ff2bd6','#ffe600','#39ff14','#00e5ff'];
+const RGB=[[255,43,214],[255,230,0],[57,255,20],[0,229,255]];
 const rgba=(L,a)=>`rgba(${RGB[L][0]},${RGB[L][1]},${RGB[L][2]},${a})`;
 const store={get(k,d){try{const v=localStorage.getItem('tapfall_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tapfall_'+k,JSON.stringify(v))}catch(e){}}};
-const S={diff:store.get('diff','normal'),speed:store.get('speed',5),offset:store.get('offset',0)};
+const S={diff:store.get('diff','normal'),speed:store.get('speed',5),offset:store.get('offset',0),challenge:store.get('challenge',false)};
 const DIFF={easy:{dens:1.3,gap:0.42,lane:0.6,chord:false},normal:{dens:2.4,gap:0.22,lane:0.32,chord:false},hard:{dens:3.8,gap:0.118,lane:0.2,chord:true}};
 const travel=()=>2.4-0.18*S.speed;
+const LIVES=3;
 
 /* ---------- audio ---------- */
 let ctx=null;
@@ -276,10 +290,12 @@ function makeDemo(sr){
 let state='menu',song=null,chart=[],lanes=[[],[],[],[]],lptr=[0,0,0,0],src=null,startAt=0,stats=null;
 const flash=[0,0,0,0],held=[0,0,0,0],parts=[];let jfx=null;
 const songTime=()=>ctx.currentTime-startAt-(ctx.outputLatency||0)-S.offset/1000;
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#hud').classList.toggle('on',state==='play'||state==='pause')}
+let attempt=1,failAt=0,failT=0;
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));$('#hud').classList.toggle('on',state==='play'||state==='pause'||state==='fail')}
 function msg(t){const m=$('#msg');m.textContent=t||'';m.style.display=t?'block':'none'}
 const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
-const bestKey=()=>song.key+'|'+S.diff;
+const bestKey=()=>song.key+'|'+S.diff+(S.challenge?'|challenge':'');
+const modeName=()=>S.diff+(S.challenge?' challenge':'');
 
 function setSong(s){song=s;song.key=s.name+'|'+Math.round(s.dur);rebuild();state='ready';show('ready')}
 function rebuild(){
@@ -287,14 +303,17 @@ function rebuild(){
   $('#rName').textContent=song.name;
   $('#rInfo').textContent=`${fmt(song.dur)} long · ${chart.length} blocks`;
   const b=store.get('best',{})[bestKey()];
-  $('#rBest').textContent=b?`Best on ${S.diff}: ${b.toLocaleString()}`:`No score on ${S.diff} yet`;
+  $('#rBest').textContent=b?`Best on ${modeName()}: ${b.toLocaleString()}`:`No score on ${modeName()} yet`;
   document.querySelectorAll('#diffSeg button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===S.diff));
+  $('#chalBtn').setAttribute('aria-pressed',S.challenge);
 }
 function stopSrc(){if(src){try{src.onended=null;src.stop()}catch(e){}try{src.disconnect()}catch(e){}src=null}}
-function start(){
+function start(retry){
   ensureCtx();stopSrc();
+  attempt=retry===true?attempt+1:1;
   chart.forEach(n=>n.j=0);lanes=[[],[],[],[]];chart.forEach(n=>lanes[n.lane].push(n));lptr=[0,0,0,0];
   stats={score:0,combo:0,max:0,p:0,gr:0,gd:0,miss:0};jfx=null;parts.length=0;held.fill(0);
+  $('#lives').classList.toggle('on',S.challenge);setLives();
   src=ctx.createBufferSource();src.buffer=song.buffer;src.connect(ctx.destination);
   startAt=ctx.currentTime+Math.max(1.6,travel()+0.4);src.start(startAt);
   state='play';show(null);
@@ -305,28 +324,33 @@ function resume(){
   const go=()=>{if(state==='pause'){state='play';show(null)}};
   ctx.state==='running'?go():ctx.resume().then(go,go);
 }
+const setLives=()=>document.querySelectorAll('#lives i').forEach((d,i)=>d.classList.toggle('off',i>=LIVES-(stats?stats.miss:0)));
+function fail(){failT=songTime();stopSrc();state='fail';failAt=performance.now()/1000;held.fill(0)}
 function finish(){
   stopSrc();state='results';
   const tot=stats.p+stats.gr+stats.gd+stats.miss,acc=tot?(stats.p+0.75*stats.gr+0.4*stats.gd)/tot:0;
   const grade=acc>=0.95?'S':acc>=0.9?'A':acc>=0.8?'B':acc>=0.7?'C':'D';
   const best=store.get('best',{}),old=best[bestKey()]||0,isNew=stats.score>old;
   if(isNew){best[bestKey()]=stats.score;store.set('best',best)}
+  const gc=COL[{S:3,A:2,B:1,C:0,D:0}[grade]];
   $('#gName').textContent=song.name;$('#gGrade').textContent=grade;
-  $('#gGrade').style.color=COL[{S:2,A:1,B:3,C:0,D:0}[grade]];
+  $('#gGrade').style.color=gc;$('#gGrade').style.textShadow=`0 0 10px ${gc},0 0 30px ${gc}`;
   $('#gScore').textContent=stats.score.toLocaleString();
   const gb=$('#gBest');gb.className=isNew?'new':'';gb.textContent=isNew?(old?'New best!':'First score saved'):`Best: ${old.toLocaleString()}`;
+  const ga=$('#gAtt');ga.style.display=S.challenge?'block':'none';
+  ga.textContent=attempt===1?'Challenge cleared on the first try!':`Challenge cleared on attempt ${attempt}`;
   $('#sP').textContent=stats.p;$('#sG').textContent=stats.gr;$('#sO').textContent=stats.gd;$('#sM').textContent=stats.miss;
   $('#gAcc').textContent=(acc*100).toFixed(1)+'%';$('#gCombo').textContent=stats.max;
   show('results');
 }
-const JUDGE={perfect:['Perfect',300,'#3ee0c5'],great:['Great',200,'#ffd23f'],good:['Good',100,'#ff8fd0'],miss:['Miss',0,'#ff6b5b']};
+const JUDGE={perfect:['Perfect',300,'#00e5ff'],great:['Great',200,'#39ff14'],good:['Good',100,'#ffe600'],miss:['Miss',0,'#ff2bd6']};
 function judge(n,k,L){
   n.j=k;const [txt,base,col]=JUDGE[k];jfx={txt,col,at:performance.now()/1000};
-  if(k==='miss'){stats.miss++;stats.combo=0;return}
+  if(k==='miss'){stats.miss++;stats.combo=0;setLives();if(S.challenge&&stats.miss>=LIVES)fail();return}
   stats[k==='perfect'?'p':k==='great'?'gr':'gd']++;stats.combo++;stats.max=Math.max(stats.max,stats.combo);
   stats.score+=Math.round(base*(1+Math.min(stats.combo,100)/100));
   flash[L]=1;
-  for(let i=0;i<7;i++)parts.push({x:fx+(L+0.5)*lw,y:hitY,vx:(Math.random()-0.5)*260,vy:-120-Math.random()*260,life:0.45,L});
+  for(let i=0;i<8;i++)parts.push({x:fx+(L+0.5)*lw,y:hitY,vx:(Math.random()-0.5)*280,vy:-140-Math.random()*280,life:0.45,L});
 }
 function hit(L){
   held[L]++;if(state!=='play')return;
@@ -369,89 +393,120 @@ $('#file').addEventListener('change',async e=>{
     msg(err&&err.message==='few'?"That track didn't have clear enough beats. Try another song.":"Couldn't read that file. MP3, M4A or WAV files from the Files app work best.");
   }
 });
-$('#demoBtn').addEventListener('click',()=>{ensureCtx();msg('');const d=makeDemo(ctx.sampleRate);setSong({name:'Demo: Cobalt Run',buffer:d.buffer,cands:d.cands,dur:d.buffer.duration})});
+$('#demoBtn').addEventListener('click',()=>{ensureCtx();msg('');const d=makeDemo(ctx.sampleRate);setSong({name:'Demo: Neon Run',buffer:d.buffer,cands:d.cands,dur:d.buffer.duration})});
 $('#diffSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.diff=b.dataset.d;store.set('diff',S.diff);rebuild()});
+$('#chalBtn').addEventListener('click',()=>{S.challenge=!S.challenge;store.set('challenge',S.challenge);rebuild()});
 const sp=$('#speed'),of=$('#offset');
 sp.value=S.speed;of.value=S.offset;
 const syncV=()=>{$('#speedV').textContent=S.speed;$('#offV').textContent=S.offset+' ms'};syncV();
 sp.addEventListener('input',()=>{S.speed=+sp.value;store.set('speed',S.speed);syncV()});
 of.addEventListener('input',()=>{S.offset=+of.value;store.set('offset',S.offset);syncV()});
-$('#startBtn').addEventListener('click',start);
+$('#startBtn').addEventListener('click',()=>start());
 $('#newBtn').addEventListener('click',()=>{state='menu';show('menu')});
 $('#pauseBtn').addEventListener('click',pause);
 $('#resumeBtn').addEventListener('click',resume);
-$('#restartBtn').addEventListener('click',start);
+$('#restartBtn').addEventListener('click',()=>start());
 $('#quitBtn').addEventListener('click',()=>{stopSrc();ensureCtx();state='ready';rebuild();show('ready')});
-$('#againBtn').addEventListener('click',start);
+$('#againBtn').addEventListener('click',()=>start());
 $('#backBtn').addEventListener('click',()=>{state='ready';rebuild();show('ready')});
 $('#menuBtn').addEventListener('click',()=>{state='menu';show('menu')});
 
 /* ---------- drawing ---------- */
 let W=0,H=0,dpr=1,fx=0,fw=0,lw=0,hitY=0;
+const sprites=new Map();
 function resize(){
   dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   const sab=$('#sa').offsetHeight||0;
-  fw=Math.min(W-8,480);fx=(W-fw)/2;lw=fw/4;hitY=H-sab-Math.max(110,H*0.16);
+  fw=Math.min(W-8,480);fx=(W-fw)/2;lw=fw/4;hitY=H-sab-Math.max(120,H*0.17);
+  sprites.clear();
 }
 addEventListener('resize',resize);resize();
-function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-const nh=()=>Math.max(32,Math.min(52,lw*0.45));
-function block(L,y){
-  const h=nh(),x=fx+L*lw+4,w=lw-8;
-  g.fillStyle=SHD[L];rr(x,y-h/2+5,w,h,10);g.fill();
-  g.fillStyle=COL[L];rr(x,y-h/2,w,h,10);g.fill();
-  g.fillStyle='rgba(255,255,255,.5)';rr(x+7,y-h/2+4,w-14,Math.max(4,h*0.2),3);g.fill();
-}
-function stage(t,pps){
-  g.setTransform(dpr,0,0,dpr,0,0);
-  g.fillStyle='#1b26a8';g.fillRect(0,0,W,H);
-  g.fillStyle='#0e1570';rr(fx-6,-30,fw+12,H+60,18);g.fill();
-  const stp=pps*0.5;g.fillStyle='rgba(255,255,255,.035)';
-  for(let y=(t*pps)%(stp*2)-stp*2;y<H;y+=stp*2)g.fillRect(fx,y,fw,stp);
-  g.fillStyle='rgba(255,255,255,.08)';for(let i=1;i<4;i++)g.fillRect(fx+i*lw-1,0,2,H);
-  for(let L=0;L<4;L++){
-    const a=Math.max(flash[L],held[L]?0.4:0);if(a<=0)continue;
-    const gr=g.createLinearGradient(0,hitY,0,hitY-H*0.55);gr.addColorStop(0,rgba(L,a*0.45));gr.addColorStop(1,rgba(L,0));
-    g.fillStyle=gr;g.fillRect(fx+L*lw,hitY-H*0.55,lw,H*0.55);
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+const nh=()=>Math.max(40,Math.min(72,lw*0.62));
+const PAD=24;
+/* Glow is expensive on iPhone canvases, so each neon shape is drawn once into a sprite and reused */
+function sprite(kind,L){
+  const w=lw-10,h=nh(),key=kind+L+'|'+w+'|'+h+'|'+dpr;
+  let s=sprites.get(key);if(s)return s;
+  s=document.createElement('canvas');s.width=Math.ceil((w+PAD*2)*dpr);s.height=Math.ceil((h+PAD*2)*dpr);
+  const c=s.getContext('2d');c.scale(dpr,dpr);
+  const r=Math.min(12,h/3);
+  if(kind==='b'){
+    c.shadowColor=COL[L];c.shadowBlur=20;c.fillStyle=COL[L];rr(c,PAD,PAD,w,h,r);c.fill();c.fill();
+    c.shadowBlur=0;
+    const gr=c.createLinearGradient(0,PAD,0,PAD+h);gr.addColorStop(0,'rgba(255,255,255,.75)');gr.addColorStop(.5,'rgba(255,255,255,.25)');gr.addColorStop(1,'rgba(255,255,255,.05)');
+    c.fillStyle=gr;rr(c,PAD+5,PAD+5,w-10,h-10,Math.max(4,r-4));c.fill();
+    c.fillStyle='rgba(255,255,255,.9)';rr(c,PAD+10,PAD+6,w-20,Math.max(3,h*0.1),2);c.fill();
+  }else{
+    c.shadowColor=COL[L];c.shadowBlur=14;c.strokeStyle=COL[L];c.lineWidth=3;rr(c,PAD,PAD,w,h,r);c.stroke();c.stroke();
   }
-  g.fillStyle='rgba(255,255,255,.3)';g.fillRect(fx,hitY-1,fw,2);
+  sprites.set(key,s);return s;
+}
+const put=(s,L,y)=>g.drawImage(s,fx+L*lw+5-PAD,y-nh()/2-PAD,s.width/dpr,s.height/dpr);
+function block(L,y){put(sprite('b',L),L,y)}
+function stage(t,pps){
+  g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  g.fillStyle='#06060b';g.fillRect(fx,0,fw,H);
+  const stp=pps*0.5;g.fillStyle='rgba(255,255,255,.022)';
+  for(let y=(t*pps)%(stp*2)-stp*2;y<H;y+=stp*2)g.fillRect(fx,y,fw,stp);
+  for(let i=0;i<=4;i++){const a=i===0||i===4?0.5:0.2;g.fillStyle=i===0||i===4?rgba(i===0?0:3,a):'rgba(255,255,255,.07)';g.fillRect(fx+i*lw-1,0,2,H)}
+  for(let L=0;L<4;L++){
+    const a=Math.max(flash[L],held[L]?0.45:0);if(a<=0)continue;
+    const gr=g.createLinearGradient(0,hitY,0,hitY-H*0.6);gr.addColorStop(0,rgba(L,a*0.55));gr.addColorStop(1,rgba(L,0));
+    g.fillStyle=gr;g.fillRect(fx+L*lw,hitY-H*0.6,lw,H*0.6);
+  }
+  g.shadowColor='#fff';g.shadowBlur=10;g.fillStyle='rgba(255,255,255,.75)';g.fillRect(fx,hitY-1,fw,2);g.shadowBlur=0;
   const h=nh();
   for(let L=0;L<4;L++){
-    const x=fx+L*lw+4,w=lw-8;
-    g.fillStyle=rgba(L,0.12+(held[L]?0.3:0)+flash[L]*0.35);rr(x,hitY-h/2,w,h,10);g.fill();
-    g.lineWidth=3;g.strokeStyle=COL[L];g.stroke();
+    const x=fx+L*lw+5,w=lw-10,a=(held[L]?0.3:0)+flash[L]*0.45;
+    if(a>0){g.fillStyle=rgba(L,a);rr(g,x,hitY-h/2,w,h,Math.min(12,h/3));g.fill()}
+    put(sprite('r',L),L,hitY);
   }
 }
+function glowText(txt,x,y,font,col,blur){g.font=font;g.shadowColor=col;g.shadowBlur=blur;g.fillStyle=col;g.fillText(txt,x,y);g.shadowBlur=0}
 const ATTRACT=Array.from({length:44},(_,i)=>({t:i*0.27+(i%3)*0.05,lane:(i*7+(i>>2))%4}));
+function drawNotes(t,pps){for(let L=0;L<4;L++){const a=lanes[L];for(let i=lptr[L];i<a.length;i++){const y=hitY-(a[i].t-t)*pps;if(y<-80)break;block(L,y)}}}
 function loop(now){
   requestAnimationFrame(loop);
   const tn=now/1000,dt=Math.min(0.05,tn-(loop.last||tn));loop.last=tn;
   for(let L=0;L<4;L++)flash[L]=Math.max(0,flash[L]-dt*4);
   const trav=travel(),pps=(hitY+40)/trav;
+  g.textAlign='center';g.textBaseline='middle';
+  if(state==='fail'){
+    stage(failT,pps);drawNotes(failT,pps);
+    const k=tn-failAt;
+    g.fillStyle=`rgba(0,0,0,${Math.min(0.7,k*1.5)})`;g.fillRect(0,0,W,H);
+    glowText('3 misses',W/2,H*0.4,`${Math.round(Math.min(56,W*0.13))}px Bungee, sans-serif`,'#ff2bd6',24);
+    glowText('Restarting the song…',W/2,H*0.4+Math.min(54,W*0.13),'500 17px Rubik, sans-serif','#ffffff',8);
+    if(k>1.6)start(true);
+    return;
+  }
   if((state==='play'||state==='pause')&&ctx){
     const t=songTime();
     if(state==='play'){
       if(ctx.state!=='running'&&t>0)pause();
-      for(let L=0;L<4;L++){const a=lanes[L];while(a[lptr[L]]&&t-a[lptr[L]].t>0.16){judge(a[lptr[L]],'miss',L);lptr[L]++}}
+      for(let L=0;L<4;L++){const a=lanes[L];while(state==='play'&&a[lptr[L]]&&t-a[lptr[L]].t>0.16){judge(a[lptr[L]],'miss',L);lptr[L]++}}
+      if(state==='fail')return;
       if(t>song.dur+0.6){finish();return}
     }
-    stage(t,pps);
-    for(let L=0;L<4;L++){const a=lanes[L];for(let i=lptr[L];i<a.length;i++){const y=hitY-(a[i].t-t)*pps;if(y<-40)break;block(L,y)}}
+    stage(t,pps);drawNotes(t,pps);
+    g.globalCompositeOperation='lighter';
     for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.life-=dt;if(p.life<=0){parts.splice(i,1);continue}
-      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;g.globalAlpha=Math.min(1,p.life*3);g.fillStyle=COL[p.L];g.fillRect(p.x-4,p.y-4,8,8)}
-    g.globalAlpha=1;g.textAlign='center';g.textBaseline='middle';
-    if(t<0){g.font='64px Bungee, sans-serif';g.fillStyle='#fff';g.fillText(Math.ceil(-t),W/2,H*0.38)}
-    if(jfx){const a=1-(tn-jfx.at)/0.55;if(a>0){g.globalAlpha=a;g.font=`${26+a*6}px Bungee, sans-serif`;g.fillStyle=jfx.col;g.fillText(jfx.txt,W/2,hitY-110-(1-a)*12);g.globalAlpha=1}}
-    if(stats.combo>=3){g.globalAlpha=0.9;g.font=`${Math.round(Math.min(68,W*0.15))}px Bungee, sans-serif`;g.fillStyle='#fff';g.fillText(stats.combo,W/2,H*0.36);
-      g.font='500 14px Rubik, sans-serif';g.fillStyle='#c3caff';g.fillText('combo',W/2,H*0.36+Math.min(46,W*0.1));g.globalAlpha=1}
+      p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=900*dt;g.globalAlpha=Math.min(1,p.life*3);g.fillStyle=COL[p.L];g.fillRect(p.x-4,p.y-4,8,8);g.fillStyle=rgba(p.L,.25);g.fillRect(p.x-9,p.y-9,18,18)}
+    g.globalCompositeOperation='source-over';g.globalAlpha=1;
+    if(t<0)glowText(Math.ceil(-t),W/2,H*0.38,'64px Bungee, sans-serif','#00e5ff',22);
+    if(jfx){const a=1-(tn-jfx.at)/0.55;if(a>0){g.globalAlpha=a;glowText(jfx.txt,W/2,hitY-nh()/2-80-(1-a)*12,`${26+a*6}px Bungee, sans-serif`,jfx.col,16);g.globalAlpha=1}}
+    if(stats.combo>=3){g.globalAlpha=0.92;glowText(stats.combo,W/2,H*0.34,`${Math.round(Math.min(68,W*0.15))}px Bungee, sans-serif`,'#ffffff',18);
+      g.font='500 14px Rubik, sans-serif';g.fillStyle='#a9a9c8';g.fillText('combo',W/2,H*0.34+Math.min(46,W*0.1));g.globalAlpha=1}
     const tot=stats.p+stats.gr+stats.gd+stats.miss;
     $('#hScore').textContent=stats.score.toLocaleString();
     $('#hAcc').textContent=(tot?Math.round((stats.p+0.75*stats.gr+0.4*stats.gd)/tot*100):100)+'%';
     $('#prog i').style.width=Math.max(0,Math.min(100,t/song.dur*100))+'%';
   }else{
     const P=12,ta=tn%P;stage(tn,pps);
-    for(const n of ATTRACT){const d=((n.t-ta)%P+P)%P;const y=hitY-d*pps;if(y>-40&&y<hitY+4)block(n.lane,y);if(d>P-0.03)flash[n.lane]=1}
+    for(const n of ATTRACT){const d=((n.t-ta)%P+P)%P;const y=hitY-d*pps;if(y>-80&&y<hitY+4)block(n.lane,y);if(d>P-0.03)flash[n.lane]=1}
   }
 }
 requestAnimationFrame(loop);
