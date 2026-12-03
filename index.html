@@ -392,13 +392,13 @@ function resize(){
   dpr=Math.min(2,window.devicePixelRatio||1);W=innerWidth;H=innerHeight;
   cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);
   const sab=$('#sa').offsetHeight||0;
-  fw=Math.min(W-16,440);fx=(W-fw)/2;lw=fw/4;hitY=H-sab-Math.max(96,H*0.15);
+  fw=Math.min(W-8,480);fx=(W-fw)/2;lw=fw/4;hitY=H-sab-Math.max(110,H*0.16);
 }
 addEventListener('resize',resize);resize();
 function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
-const nh=()=>Math.max(22,Math.min(34,lw*0.3));
+const nh=()=>Math.max(32,Math.min(52,lw*0.45));
 function block(L,y){
-  const h=nh(),x=fx+L*lw+7,w=lw-14;
+  const h=nh(),x=fx+L*lw+4,w=lw-8;
   g.fillStyle=SHD[L];rr(x,y-h/2+5,w,h,10);g.fill();
   g.fillStyle=COL[L];rr(x,y-h/2,w,h,10);g.fill();
   g.fillStyle='rgba(255,255,255,.5)';rr(x+7,y-h/2+4,w-14,Math.max(4,h*0.2),3);g.fill();
@@ -418,7 +418,7 @@ function stage(t,pps){
   g.fillStyle='rgba(255,255,255,.3)';g.fillRect(fx,hitY-1,fw,2);
   const h=nh();
   for(let L=0;L<4;L++){
-    const x=fx+L*lw+7,w=lw-14;
+    const x=fx+L*lw+4,w=lw-8;
     g.fillStyle=rgba(L,0.12+(held[L]?0.3:0)+flash[L]*0.35);rr(x,hitY-h/2,w,h,10);g.fill();
     g.lineWidth=3;g.strokeStyle=COL[L];g.stroke();
   }
